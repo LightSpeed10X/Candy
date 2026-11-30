@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7ec">
+  <meta name="description" content="Take a sweet little break with Sugar Grove, a colorful match-three puzzle game.">
+  <title>Sugar Grove — A sweet little puzzle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sweet-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="pink-sweet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb5d2"/><stop offset="1" stop-color="#ec6998"/></linearGradient>
+      <linearGradient id="blue-sweet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8eff8"/><stop offset="1" stop-color="#46afd0"/></linearGradient>
+      <linearGradient id="yellow-sweet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a5"/><stop offset="1" stop-color="#f4b83f"/></linearGradient>
+      <linearGradient id="green-sweet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c1eca6"/><stop offset="1" stop-color="#63b971"/></linearGradient>
+      <linearGradient id="purple-sweet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8b8f5"/><stop offset="1" stop-color="#8f68c8"/></linearGradient>
+      <linearGradient id="orange-sweet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd49a"/><stop offset="1" stop-color="#ef8746"/></linearGradient>
+      <symbol id="sweet-pink" viewBox="0 0 64 64">
+        <path d="m18 24-11-8 3 14-3 15 13-7m26-14 11-8-3 14 3 15-13-7" fill="url(#pink-sweet)" stroke="#d85f8b" stroke-linejoin="round" stroke-width="2"/>
+        <path d="M18 22q0-4 5-4h18q5 0 5 5v18q0 5-5 5H23q-5 0-5-5z" fill="url(#pink-sweet)" stroke="#d85f8b" stroke-width="2"/>
+        <path d="M23 23q4-3 9-2" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".8" stroke-width="3"/>
+        <circle cx="37" cy="39" r="2" fill="#fff" fill-opacity=".72"/>
+      </symbol>
+      <symbol id="sweet-blue" viewBox="0 0 64 64">
+        <circle cx="32" cy="33" r="23" fill="url(#blue-sweet)" stroke="#3699bf" stroke-width="2"/>
+        <path d="M17 33q8-11 17 0t14 0" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".7" stroke-width="4"/>
+        <ellipse cx="22" cy="21" rx="6" ry="3" fill="#fff" fill-opacity=".72" transform="rotate(-32 22 21)"/>
+      </symbol>
+      <symbol id="sweet-yellow" viewBox="0 0 64 64">
+        <path d="M10 34Q14 15 34 13q13 1 21 13-4 20-23 26Q15 48 10 34Z" fill="url(#yellow-sweet)" stroke="#e4a52e" stroke-width="2"/>
+        <path d="M42 16q5-9 13-8-1 8-10 12" fill="#8fc77f" stroke="#65a965" stroke-linejoin="round" stroke-width="2"/>
+        <path d="M20 30q4-8 13-10" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".78" stroke-width="3"/>
+        <circle cx="41" cy="40" r="2" fill="#fff" fill-opacity=".75"/>
+      </symbol>
+      <symbol id="sweet-green" viewBox="0 0 64 64">
+        <path d="M13 29q0-15 13-15 5 0 8 4 4-5 10-3 10 3 8 16-2 17-17 23Q20 49 15 38q-2-4-2-9Z" fill="url(#green-sweet)" stroke="#59a95f" stroke-width="2"/>
+        <path d="M34 18q3-12 16-11-3 11-14 15" fill="#80c980" stroke="#5aa95f" stroke-linejoin="round" stroke-width="2"/>
+        <path d="M21 27q3-8 11-9" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".78" stroke-width="3"/>
+        <path d="M31 22q-5 8-4 17" fill="none" stroke="#e4f7bd" stroke-linecap="round" stroke-opacity=".85" stroke-width="2"/>
+      </symbol>
+      <symbol id="sweet-purple" viewBox="0 0 64 64">
+        <circle cx="23" cy="23" r="11" fill="url(#purple-sweet)" stroke="#8060b7" stroke-width="1.5"/>
+        <circle cx="41" cy="23" r="11" fill="url(#purple-sweet)" stroke="#8060b7" stroke-width="1.5"/>
+        <circle cx="18" cy="39" r="11" fill="url(#purple-sweet)" stroke="#8060b7" stroke-width="1.5"/>
+        <circle cx="36" cy="39" r="11" fill="url(#purple-sweet)" stroke="#8060b7" stroke-width="1.5"/>
+        <circle cx="27" cy="51" r="9" fill="url(#purple-sweet)" stroke="#8060b7" stroke-width="1.5"/>
+        <path d="M24 13q8-8 17-5-3 7-12 8" fill="#88c879" stroke="#68a95c" stroke-linejoin="round" stroke-width="2"/>
+        <ellipse cx="20" cy="20" rx="4" ry="2" fill="#fff" fill-opacity=".7" transform="rotate(-35 20 20)"/>
+      </symbol>
+      <symbol id="sweet-orange" viewBox="0 0 64 64">
+        <circle cx="32" cy="33" r="23" fill="url(#orange-sweet)" stroke="#e3773a" stroke-width="2"/>
+        <circle cx="32" cy="33" r="15" fill="#ffdc9b" fill-opacity=".78"/>
+        <path d="M32 18v30M17 33h30M21 22l22 22m0-22L21 44" stroke="#fff9df" stroke-linecap="round" stroke-width="3"/>
+        <path d="M23 19q5-4 10-3" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".8" stroke-width="3"/>
+      </symbol>
+    </defs>
+  </svg>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Sugar Grove home">
+        <span class="brand-mark" aria-hidden="true">✿</span>
+        <span class="brand-name">sugar<span>grove</span></span>
+      </a>
+      <div class="top-actions">
+        <div class="lives-pill" aria-label="5 lives">
+          <span aria-hidden="true">♥</span><strong>5</strong><small>full</small>
+        </div>
+        <button class="icon-button" id="stats-button" type="button" aria-label="Your sweet stats" title="Your sweet stats">✦</button>
+        <button class="icon-button" id="sound-button" type="button" aria-label="Turn sound off" title="Toggle sound"><span id="sound-icon">♫</span></button>
+        <button class="icon-button" id="help-button" type="button" aria-label="How to play" title="How to play">?</button>
+      </div>
+    </header>
+
+    <section class="game-layout" aria-label="Sugar Grove match-three game">
+      <aside class="side-card level-card">
+        <div class="level-kicker"><span class="sparkle">✦</span> YOUR JOURNEY</div>
+        <h1>The Sugar<br>Grove</h1>
+        <div class="level-row">
+          <span>Level <strong id="level-number">01</strong></span>
+          <span class="level-tag">SWEET START</span>
+        </div>
+        <div class="level-track" aria-label="Journey progress"><span id="journey-progress"></span></div>
+        <div class="journey-labels"><span>Little steps</span><span id="journey-label">1 of 25</span></div>
+        <div class="divider"></div>
+        <div class="side-note"><span class="note-icon">☀</span><p>A little sweetness goes a long way.</p></div>
+        <button class="text-button" id="levels-button" type="button"><span>◷</span> Your sweet stats</button>
+      </aside>
+
+      <section class="game-center">
+        <div class="game-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> A LITTLE PUZZLE BREAK</div>
+            <h2>Make a little <span>magic.</span></h2>
+          </div>
+          <button class="round-button" id="pause-button" type="button" aria-label="Pause game" title="Pause">Ⅱ</button>
+        </div>
+
+        <div class="goal-strip">
+          <div class="goal-copy">
+            <span class="goal-icon" id="goal-icon" aria-hidden="true">🔵</span>
+            <div><small>COLLECT BLUE DROPS</small><strong id="goal-count">0 <span>/ 16</span></strong></div>
+          </div>
+          <div class="goal-divider"></div>
+          <div class="goal-copy score-goal">
+            <span class="goal-star" aria-hidden="true">✦</span>
+            <div><small>REACH THE SCORE</small><strong id="score-goal">1,600</strong></div>
+          </div>
+          <div class="goal-divider"></div>
+          <div class="moves-wrap"><small>MOVES</small><strong id="moves-count">24</strong></div>
+        </div>
+
+        <div class="board-frame">
+          <div class="board-topline">
+            <div class="score-readout"><span class="score-medal">✦</span><div><small>YOUR SCORE</small><strong id="score">0</strong></div></div>
+            <div class="best-readout"><span>BEST</span><strong id="best-score">0</strong></div>
+          </div>
+          <div class="board-wrap">
+            <div class="board" id="board" role="grid" aria-label="Candy match board"></div>
+            <div class="board-overlay" id="board-overlay" hidden>
+              <div class="overlay-card">
+                <span class="overlay-emoji" id="overlay-emoji">⏸</span>
+                <h3 id="overlay-title">Taking a tiny break?</h3>
+                <p id="overlay-copy">Your sweets will be right here.</p>
+                <button class="primary-button" id="overlay-action" type="button">Let’s play</button>
+                <button class="overlay-secondary" id="overlay-secondary" type="button" hidden>Start this level over</button>
+              </div>
+            </div>
+          </div>
+          <div class="board-foot">
+            <span><i class="live-dot"></i> <span id="game-status" aria-live="polite">Find three sweets in a row</span></span>
+            <button class="hint-button" id="hint-button" type="button"><span>✧</span> Need a hint?</button>
+          </div>
+        </div>
+
+        <div class="booster-row" aria-label="Power-ups">
+          <div class="booster-label"><strong>A little help?</strong><small>YOUR SWEET BOOSTERS</small></div>
+          <button class="booster" id="shuffle-button" type="button">
+            <span class="booster-art shuffle-art" aria-hidden="true">⤨</span>
+            <span class="booster-name">Shuffle</span><span class="booster-count" id="shuffle-count">3</span>
+          </button>
+          <button class="booster" id="hammer-button" type="button">
+            <span class="booster-art hammer-art" aria-hidden="true">⌁</span>
+            <span class="booster-name">Sweet tap</span><span class="booster-count" id="hammer-count">3</span>
+          </button>
+          <button class="booster" id="row-button" type="button">
+            <span class="booster-art row-art" aria-hidden="true">↔</span>
+            <span class="booster-name">Row pop</span><span class="booster-count" id="row-count">2</span>
+          </button>
+          <button class="booster" id="color-button" type="button">
+            <span class="booster-art color-art" aria-hidden="true">✹</span>
+            <span class="booster-name">Color pop</span><span class="booster-count" id="color-count">2</span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="side-card tips-card">
+        <div class="tips-top"><span class="tips-illustration" aria-hidden="true">🍓</span><span class="tiny-label">GROVE GUIDE</span></div>
+        <h3>Sweet<br>little tips</h3>
+        <div class="tip-item"><span class="tip-number">01</span><p>Match <strong>three or more</strong> sweets to collect them.</p></div>
+        <div class="tip-item"><span class="tip-number">02</span><p>Four in a row makes a <strong>striped sweet.</strong></p></div>
+        <div class="tip-item"><span class="tip-number">03</span><p>Five in a row makes a <strong>color pop!</strong></p></div>
+        <div class="tip-decoration" aria-hidden="true"><span>✦</span> <span>✧</span> <span>·</span></div>
+      </aside>
+    </section>
+
+    <footer class="footer"><span>MADE WITH A LITTLE BIT OF <b>♥</b></span><span>NO RUSH, JUST RAINBOWS <i>✧</i></span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
