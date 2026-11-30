@@ -21,6 +21,8 @@
   const boardEl = $("#board");
   const overlay = $("#board-overlay");
   const cells = [];
+  const DATABASE_NAME = "sugar-grove";
+  const DATABASE_VERSION = 1;
 
   let board = [];
   let selected = null;
@@ -31,6 +33,12 @@
   let score = 0;
   let collected = 0;
   let levelIndex = 0;
+  let multiplayer = false;
+  let activePlayer = 0;
+  let playerScores = [0, 0];
+  let gamesPlayed = Number(localStorage.getItem("sugarGroveGamesPlayed") || 0);
+  let matchRecorded = false;
+  let database = null;
   let boosterMode = null;
   let pointerStart = null;
   let dragTarget = null;
@@ -41,6 +49,88 @@
   let soundEnabled = true;
   let audioContext = null;
   let best = Number(localStorage.getItem("sugarGroveBest") || 0);
+
+  function openGameDatabase() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("IndexedDB is unavailable in this browser"));
+        return;
+      }
+      const request = window.indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("profiles")) db.createObjectStore("profiles", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("matches")) db.createObjectStore("matches", { keyPath: "id" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not open the game database"));
+      request.onblocked = () => reject(new Error("The game database upgrade is blocked by another tab"));
+    });
+  }
+
+  function readRecord(store, id) {
+    return new Promise((resolve, reject) => {
+      const request = database.transaction(store, "readonly").objectStore(store).get(id);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error("Could not read the game database"));
+    });
+  }
+
+  function countRecords(store) {
+    return new Promise((resolve, reject) => {
+      const request = database.transaction(store, "readonly").objectStore(store).count();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not count saved games"));
+    });
+  }
+
+  function writeRecord(store, record) {
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(store, "readwrite");
+      transaction.objectStore(store).put(record);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error("Could not save the game database"));
+      transaction.onabort = () => reject(transaction.error || new Error("The game database save was aborted"));
+    });
+  }
+
+  function persistProgress(progressLevel) {
+    localStorage.setItem("sugarGroveBest", String(best));
+    localStorage.setItem("sugarGroveGamesPlayed", String(gamesPlayed));
+    if (!database) return;
+    writeRecord("profiles", {
+      id: "local-player",
+      best,
+      levelIndex: progressLevel === undefined ? levelIndex : progressLevel,
+      multiplayer,
+      gamesPlayed,
+      updatedAt: new Date().toISOString()
+    }).catch((error) => {
+      console.error("Could not save game progress:", error);
+      setStatus("Couldn't save progress to the local game database");
+    });
+  }
+
+  function recordMatch(result) {
+    if (matchRecorded) return;
+    matchRecorded = true;
+    gamesPlayed += 1;
+    const finishedLevel = result === "won" ? Math.min(levelIndex + 1, 24) : levelIndex;
+    persistProgress(finishedLevel);
+    if (!database) return;
+    writeRecord("matches", {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      result,
+      level: levelIndex + 1,
+      mode: multiplayer ? "two-player" : "solo",
+      score,
+      playerScores: playerScores.slice(),
+      playedAt: new Date().toISOString()
+    }).catch((error) => {
+      console.error("Could not save match history:", error);
+      setStatus("Couldn't save this match to the local game database");
+    });
+  }
 
   function level() {
     return LEVELS[levelIndex % LEVELS.length];
@@ -111,12 +201,13 @@
     paintBoard();
   }
 
-  function paintBoard() {
+  function paintBoard(animateFall) {
     for (let row = 0; row < SIZE; row += 1) {
       for (let col = 0; col < SIZE; col += 1) {
         const cell = cells[row * SIZE + col];
         const candy = board[row][col];
         cell.className = "candy";
+        cell.style.removeProperty("animation-delay");
         if (!candy) {
           cell.classList.add("empty");
           cell.setAttribute("aria-label", "Empty");
@@ -124,6 +215,7 @@
         }
         cell.querySelector("use").setAttribute("href", `#sweet-${CANDIES[candy.type].name}`);
         if (candy.special) cell.classList.add(`special-${candy.special}`);
+        if (animateFall) cell.classList.add("fall-in");
         if (selected && selected.row === row && selected.col === col) cell.classList.add("selected");
         const specialName = candy.special === "striped" ? ", striped sweet" : candy.special === "rainbow" ? ", color pop" : "";
         cell.setAttribute("aria-label", `${CANDIES[candy.type].name} sweet${specialName}, row ${row + 1}, column ${col + 1}`);
@@ -198,8 +290,8 @@
       if (mode === "row") rowCount -= 1;
       if (mode === "color") colorCount -= 1;
       selected = null;
-      updateBoosters();
       busy = true;
+      updateBoosters();
       if (mode === "hammer") {
         await clearCells(new Set([index]), true);
       } else if (mode === "row") {
@@ -212,6 +304,8 @@
       await cascade();
       busy = false;
       checkEnd();
+      updateBoosters();
+      if (!ended) setStatus(multiplayer ? `Player ${activePlayer + 1}'s turn` : "Booster used! Keep matching.");
       return;
     }
     if (!selected) {
@@ -302,6 +396,7 @@
   async function attemptSwap(first, second) {
     if (busy || paused || ended) return;
     busy = true;
+    updateBoosters();
     const a = board[first.row][first.col];
     const b = board[second.row][second.col];
     board[first.row][first.col] = b;
@@ -318,6 +413,7 @@
       playTone(190, .07);
       await wait(180);
       busy = false;
+      updateBoosters();
       return;
     }
     moves -= 1;
@@ -335,6 +431,14 @@
     await cascade();
     busy = false;
     checkEnd();
+    if (!ended && multiplayer) {
+      activePlayer = 1 - activePlayer;
+      updateMatchup();
+      setStatus(`Player ${activePlayer + 1}'s turn`);
+    } else if (!ended) {
+      setStatus("Nice match! Find your next move.");
+    }
+    updateBoosters();
   }
 
   function addColorMatches(matches, type) {
@@ -414,18 +518,24 @@
         }
       }
     }
+    const popped = [];
     for (const index of expanded) {
       const row = Math.floor(index / SIZE);
       const col = index % SIZE;
       const candy = board[row][col];
       if (!candy) continue;
       if (candy.type === level().color) collected += 1;
-      board[row][col] = null;
-      score += 60;
+      cells[index].style.animationDelay = `${(index % SIZE) * 10}ms`;
+      cells[index].classList.add("removing");
+      popped.push(index);
+      addScore(60);
     }
     updateStats();
+    await wait(280);
+    for (const index of popped) {
+      board[Math.floor(index / SIZE)][index % SIZE] = null;
+    }
     paintBoard();
-    await wait(150);
     for (let col = 0; col < SIZE; col += 1) {
       let emptyRow = SIZE - 1;
       for (let row = SIZE - 1; row >= 0; row -= 1) {
@@ -441,15 +551,15 @@
         board[row][col] = { type: randomCandy(), special: null };
       }
     }
-    paintBoard();
-    await wait(180);
+    paintBoard(true);
+    await wait(240);
   }
 
   async function cascade() {
     let matches = findMatches();
     let chain = 1;
     while (matches.size && chain < 15) {
-      score += matches.size * 20 * chain;
+      addScore(matches.size * 20 * chain);
       setStatus(chain > 1 ? `Lovely! A ${chain}× sweet cascade!` : "Lovely match!");
       await clearCells(matches, false);
       matches = findMatches();
@@ -464,11 +574,12 @@
     if (useBooster) {
       if (!shuffleCount) return;
       shuffleCount -= 1;
-      updateBoosters();
-      busy = true;
     }
+    busy = true;
+    updateBoosters();
     await reshuffleBoard();
     busy = false;
+    updateBoosters();
   }
 
   async function reshuffleBoard() {
@@ -521,14 +632,43 @@
       localStorage.setItem("sugarGroveBest", String(best));
     }
     $("#score").textContent = score.toLocaleString();
+    const scoreElement = $("#score");
+    scoreElement.classList.remove("score-pop");
+    void scoreElement.offsetWidth;
+    scoreElement.classList.add("score-pop");
     $("#best-score").textContent = best.toLocaleString();
     $("#moves-count").textContent = String(moves);
     $("#goal-count").innerHTML = `${collected} <span>/ ${level().collect}</span>`;
     $("#score-goal").textContent = level().target.toLocaleString();
     $("#level-number").textContent = String(levelIndex + 1).padStart(2, "0");
     $("#journey-label").textContent = `${levelIndex + 1} of 25`;
-    $("#journey-progress").style.width = `${Math.max(4, ((levelIndex + 1) / 25) * 100)}%`;
+    $("#journey-progress").style.width = `${Math.max(4, (Math.min(levelIndex + 1, 25) / 25) * 100)}%`;
     $("#goal-icon").replaceChildren(createCandyArt(level().color));
+    updateMatchup();
+    persistProgress();
+  }
+
+  function addScore(points) {
+    score += points;
+    if (multiplayer) playerScores[activePlayer] += points;
+  }
+
+  function updateMatchup() {
+    $("#matchup-bar").hidden = !multiplayer;
+    $("#mode-button").textContent = multiplayer ? "2P" : "1P";
+    $("#mode-button").setAttribute("aria-label", multiplayer ? "Switch to solo mode" : "Switch to two-player mode");
+    $("#mode-button").title = multiplayer ? "Switch to solo mode" : "Switch to two-player pass-and-play";
+    $("#player-one-score").textContent = playerScores[0].toLocaleString();
+    $("#player-two-score").textContent = playerScores[1].toLocaleString();
+    $("#player-one").classList.toggle("is-active", multiplayer && activePlayer === 0);
+    $("#player-two").classList.toggle("is-active", multiplayer && activePlayer === 1);
+  }
+
+  function toggleGameMode() {
+    if (busy || paused || ended) return;
+    multiplayer = !multiplayer;
+    startLevel(levelIndex);
+    setStatus(multiplayer ? "Two-player pass-and-play started; this round restarted. Player 1 goes first." : "Solo mode — this round restarted.");
   }
 
   function createCandyArt(type) {
@@ -562,14 +702,21 @@
       ended = true;
       best = Math.max(best, score);
       localStorage.setItem("sugarGroveBest", String(best));
+      recordMatch("won");
       showOverlay("win");
       playTone(660, .12);
       return;
     }
     if (moves <= 0) {
       ended = true;
+      recordMatch("out-of-moves");
       showOverlay("lose");
     }
+  }
+
+  function getWinningPlayer() {
+    if (playerScores[0] === playerScores[1]) return -1;
+    return playerScores[0] > playerScores[1] ? 0 : 1;
   }
 
   function showOverlay(kind) {
@@ -590,14 +737,26 @@
       secondary.hidden = false;
     } else if (kind === "win") {
       emoji.textContent = "🌟";
-      title.textContent = "Sweet, sweet victory!";
-      copy.textContent = `You gathered ${collected} drops and scored ${score.toLocaleString()} points.`;
+      if (multiplayer) {
+        const winner = getWinningPlayer();
+        title.textContent = winner === -1 ? "It's a sweet tie!" : `Player ${winner + 1} wins!`;
+        copy.textContent = `Player 1: ${playerScores[0].toLocaleString()} · Player 2: ${playerScores[1].toLocaleString()}.`;
+      } else {
+        title.textContent = "Sweet, sweet victory!";
+        copy.textContent = `You gathered ${collected} drops and scored ${score.toLocaleString()} points.`;
+      }
       action.textContent = "Next sweet level";
       secondary.hidden = true;
     } else {
       emoji.textContent = "🧁";
-      title.textContent = "One more try?";
-      copy.textContent = "Every sweet journey takes a few tries.";
+      if (multiplayer) {
+        const winner = getWinningPlayer();
+        title.textContent = winner === -1 ? "It's a sweet tie!" : `Player ${winner + 1} wins!`;
+        copy.textContent = "Out of moves! " + `Player 1: ${playerScores[0].toLocaleString()} · Player 2: ${playerScores[1].toLocaleString()}.`;
+      } else {
+        title.textContent = "One more try?";
+        copy.textContent = "Every sweet journey takes a few tries.";
+      }
       action.textContent = "Try this level again";
       secondary.hidden = true;
     }
@@ -617,8 +776,11 @@
     moves = level().moves;
     score = 0;
     collected = 0;
+    activePlayer = 0;
+    playerScores = [0, 0];
     ended = false;
     paused = false;
+    matchRecorded = false;
     boosterMode = null;
     shuffleCount = 3;
     hammerCount = 3;
@@ -630,9 +792,10 @@
     const tag = document.querySelector(".level-tag");
     tag.textContent = ["SWEET START", "BERRY PATCH", "CANDY CLOUDS", "SUGAR BLOOM", "GUMDROP GARDEN"][levelIndex % 5];
     createBoard();
+    updateMatchup();
     updateStats();
     updateBoosters();
-    setStatus("Find three sweets in a row");
+    setStatus(multiplayer ? "Pass-and-play: Player 1 goes first." : "Find three sweets in a row");
   }
 
   function setStatus(message) {
@@ -681,11 +844,12 @@
   $("#pause-button").addEventListener("click", () => {
     if (!ended && !paused) showOverlay("pause");
   });
+  $("#mode-button").addEventListener("click", toggleGameMode);
   $("#overlay-action").addEventListener("click", () => {
     if (paused) {
       closeOverlay();
     } else if (ended) {
-      if (collected >= level().collect && score >= level().target) startLevel(levelIndex + 1);
+      if (collected >= level().collect && score >= level().target) startLevel(Math.min(levelIndex + 1, 24));
       else startLevel(levelIndex);
     }
   });
@@ -694,7 +858,7 @@
     if (busy || ended) return;
     $("#overlay-emoji").textContent = "🍭";
     $("#overlay-title").textContent = "How to play";
-    $("#overlay-copy").textContent = "Click neighboring sweets or drag one to swap. Match 3+ to reach both goals. Four makes a stripe; five makes a color pop. Sweet tap removes one, Row pop clears a row, and Color pop clears one color.";
+    $("#overlay-copy").textContent = "Click neighboring sweets or drag one to swap. Match 3+ to reach both goals. Four makes a stripe; five makes a color pop. Sweet tap removes one, Row pop clears a row, and Color pop clears one color. Choose 2P for same-device pass-and-play; players alternate successful swaps.";
     $("#overlay-action").textContent = "Got it!";
     $("#overlay-secondary").hidden = true;
     overlay.hidden = false;
@@ -712,7 +876,7 @@
     if (busy || ended) return;
     $("#overlay-emoji").textContent = "🏆";
     $("#overlay-title").textContent = "Your sweet stats";
-    $("#overlay-copy").textContent = `Best score: ${best.toLocaleString()} points. You're on level ${levelIndex + 1} of 25.`;
+    $("#overlay-copy").textContent = `Best score: ${best.toLocaleString()}. Completed games: ${gamesPlayed}. You're on level ${levelIndex + 1} of 25.`;
     $("#overlay-action").textContent = "Back to the sweets";
     $("#overlay-secondary").hidden = true;
     overlay.hidden = false;
@@ -723,6 +887,23 @@
   $("#levels-button").addEventListener("click", showStats);
   $("#stats-button").addEventListener("click", showStats);
 
-  $("#best-score").textContent = best.toLocaleString();
-  startLevel(0);
+  async function initializeGame() {
+    try {
+      database = await openGameDatabase();
+      const saved = await readRecord("profiles", "local-player");
+      if (saved) {
+        best = Math.max(best, Number(saved.best) || 0);
+        levelIndex = Math.max(0, Math.min(24, Number(saved.levelIndex) || 0));
+        multiplayer = Boolean(saved.multiplayer);
+      }
+      gamesPlayed = Math.max(gamesPlayed, await countRecords("matches"));
+    } catch (error) {
+      console.error("The local game database is unavailable:", error);
+    }
+    $("#best-score").textContent = best.toLocaleString();
+    startLevel(levelIndex);
+    if (!database) setStatus("Database unavailable — progress is saved only in this browser");
+  }
+
+  initializeGame();
 })();

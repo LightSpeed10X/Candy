@@ -36,6 +36,7 @@ button:focus-visible { outline: 3px solid #d8789b; outline-offset: 2px; }
 .lives-pill small { color: #a79aa2; font-size: 10px; }
 .icon-button, .round-button { width: 37px; height: 37px; border: 1px solid #f0e7e8; border-radius: 50%; color: #928295; background: rgba(255,255,255,.82); cursor: pointer; transition: .2s ease; }
 .icon-button:hover, .round-button:hover { transform: translateY(-2px); color: var(--berry); box-shadow: 0 5px 15px #e9d8e1; }
+.mode-button { width: 42px; border-radius: 18px; color: #b77593; font-size: 10px; font-weight: 800; }
 .game-layout { display: grid; grid-template-columns: minmax(175px, 220px) minmax(470px, 620px) minmax(175px, 220px); justify-content: center; align-items: center; gap: clamp(22px, 4vw, 58px); padding: 40px 0 30px; }
 .side-card { align-self: center; min-height: 390px; padding: 25px 22px; border: 1px solid rgba(236, 222, 222, .8); border-radius: 20px; background: rgba(255,255,255,.76); box-shadow: 0 9px 30px rgba(115,89,107,.045); }
 .level-kicker, .eyebrow, .tiny-label, .goal-copy small, .moves-wrap small, .score-readout small, .best-readout span, .booster-label small, .footer { letter-spacing: 1.15px; font-size: 9px; font-weight: 800; }
@@ -60,9 +61,18 @@ button:focus-visible { outline: 3px solid #d8789b; outline-offset: 2px; }
 .eyebrow { color: #b5a2ad; font-size: 8px; }
 .eyebrow-dot { display: inline-block; width: 6px; height: 6px; margin: 0 5px 1px 0; border-radius: 50%; background: #e99bb2; }
 .game-heading h2 { margin: 5px 0 0; color: #54445c; font-size: clamp(25px, 3vw, 34px); }
+.game-heading h2 { animation: heading-in .42s ease-out both; }
 .game-heading h2 span { color: #df82a1; }
 .round-button { width: 34px; height: 34px; color: #9f8c9b; font-size: 13px; }
 .goal-strip { min-height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border: 1px solid #f0e5e9; border-radius: 16px 16px 0 0; background: #fff; }
+.matchup-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: -5px 0 12px; padding: 9px; border: 1px solid #f0e5e9; border-radius: 13px; background: rgba(255,255,255,.84); }
+.matchup-bar[hidden] { display: none; }
+.player-panel { min-width: 100px; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 6px 10px; border-radius: 9px; color: #a795a5; background: #faf6f8; transition: .2s ease; }
+.player-panel span { font-size: 8px; font-weight: 800; letter-spacing: .8px; }
+.player-panel strong { color: #78677d; font: 600 14px "Fredoka", sans-serif; }
+.player-panel.is-active { color: #b96588; background: #fff0f4; box-shadow: inset 0 0 0 1px #f4d5df; transform: translateY(-1px); }
+.player-panel.is-active strong { color: #d66f96; }
+.versus-label { color: #c4b5c2; font-size: 8px; font-weight: 800; }
 .goal-copy { display: flex; align-items: center; gap: 10px; }
 .goal-icon { width: 32px; height: 32px; display: grid; place-items: center; }
 .goal-icon .candy-art { width: 30px; height: 30px; filter: drop-shadow(0 3px 2px #dbcfce); }
@@ -79,6 +89,7 @@ button:focus-visible { outline: 3px solid #d8789b; outline-offset: 2px; }
 .score-medal { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 9px; color: #e7a44d; background: #fff5e6; }
 .score-readout small { display: block; color: #b5a7b3; font-size: 7px; }
 .score-readout strong { display: block; margin-top: 1px; color: #56475e; font: 600 15px "Fredoka", sans-serif; }
+.score-readout strong.score-pop { animation: score-pop .3s ease-out; }
 .best-readout { display: flex; align-items: center; gap: 6px; color: #b2a1ad; }
 .best-readout span { font-size: 7px; }
 .best-readout strong { color: #8d7b91; font: 600 12px "Fredoka", sans-serif; }
@@ -143,6 +154,8 @@ body.is-paused .candy { pointer-events: none; }
 @keyframes pop-out { to { transform: scale(.15) rotate(25deg); opacity: 0; } }
 @keyframes fall-in { from { transform: translateY(-45%); opacity: .3; } to { transform: translateY(0); opacity: 1; } }
 @keyframes shuffle { 35% { transform: translateY(-8px) rotate(10deg); opacity: .55; } 100% { transform: none; opacity: 1; } }
+@keyframes heading-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes score-pop { 45% { color: #d66f96; transform: scale(1.16); } }
 
 @media (max-width: 1100px) {
   .game-shell { padding: 0 3%; }
@@ -186,4 +199,25 @@ body.is-paused .candy { pointer-events: none; }
   .score-goal { gap: 5px; }
   .goal-star { width: 24px; height: 24px; }
   .board { --cell-gap: 2px; padding: 4px; }
+}
+@media (max-width: 430px) {
+  .lives-pill { display: none; }
+  .top-actions { gap: 4px; }
+  .icon-button { width: 31px; height: 31px; }
+  .mode-button { width: 34px; }
+}
+@media (max-width: 380px) {
+  .brand { gap: 7px; }
+  .brand-name { font-size: 17px; }
+  .brand-mark { width: 29px; height: 29px; }
+}
+@media (max-height: 700px) and (min-width: 681px) {
+  .game-layout { padding-top: 20px; padding-bottom: 12px; }
+  .side-card { min-height: 350px; padding-top: 19px; padding-bottom: 19px; }
+  .board { --cell-gap: 3px; padding: 5px; }
+  .game-heading { margin-bottom: 11px; }
+  .booster-row { padding-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

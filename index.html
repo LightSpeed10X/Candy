@@ -70,6 +70,7 @@
         <div class="lives-pill" aria-label="5 lives">
           <span aria-hidden="true">♥</span><strong>5</strong><small>full</small>
         </div>
+        <button class="icon-button mode-button" id="mode-button" type="button" aria-label="Switch to two-player mode" title="Switch game mode">1P</button>
         <button class="icon-button" id="stats-button" type="button" aria-label="Your sweet stats" title="Your sweet stats">✦</button>
         <button class="icon-button" id="sound-button" type="button" aria-label="Turn sound off" title="Toggle sound"><span id="sound-icon">♫</span></button>
         <button class="icon-button" id="help-button" type="button" aria-label="How to play" title="How to play">?</button>
@@ -98,6 +99,12 @@
             <h2>Make a little <span>magic.</span></h2>
           </div>
           <button class="round-button" id="pause-button" type="button" aria-label="Pause game" title="Pause">Ⅱ</button>
+        </div>
+
+        <div class="matchup-bar" id="matchup-bar" hidden aria-live="polite">
+          <div class="player-panel is-active" id="player-one"><span>PLAYER 1</span><strong id="player-one-score">0</strong></div>
+          <span class="versus-label">VS</span>
+          <div class="player-panel" id="player-two"><span>PLAYER 2</span><strong id="player-two-score">0</strong></div>
         </div>
 
         <div class="goal-strip">
